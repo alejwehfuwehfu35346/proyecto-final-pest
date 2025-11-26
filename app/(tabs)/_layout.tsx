@@ -1,33 +1,91 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
+import { Ionicons } from '@expo/vector-icons';
+import { Redirect, Tabs } from 'expo-router';
+import { TouchableOpacity } from 'react-native';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+export default function TabsLayout() {
+  const { appUser } = useAuth();
+  const { colors, isDark } = useTheme();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  if (appUser && appUser.role === 'admin') {
+    return <Redirect href="/(admin)" />;
+  }
 
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+    <Tabs screenOptions={{ 
+      headerShown: true,
+      tabBarStyle: {
+        backgroundColor: isDark ? colors.card : '#f5f5f5',
+      },
+      tabBarActiveTintColor: isDark ? colors.primary : '#007AFF',
+      tabBarInactiveTintColor: isDark ? colors.text : '#8E8E93',
+      headerStyle: {
+        backgroundColor: isDark ? colors.card : 'white',
+      },
+      headerTintColor: isDark ? colors.text : 'black'
+    }}>
       <Tabs.Screen
         name="index"
+        options={({ navigation }) => ({
+          title: 'Inicio',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" size={size} color={color} />
+          ),
+          headerLeft: () => (
+            <TouchableOpacity 
+              style={{ marginLeft: 15 }}
+              onPress={() => navigation.toggleDrawer()}
+            >
+              <Ionicons name="menu" size={24} color={isDark ? colors.primary : '#007AFF'} />
+            </TouchableOpacity>
+          ),
+        })}
+      />
+      <Tabs.Screen
+        name="pets-list"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: 'Mascotas',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="paw" size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="appointments-list"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'Citas',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="calendar" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="add-pet"
+        options={{
+          title: 'Agregar',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="add-circle" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="add-appointment"
+        options={{
+          title: 'Cita Nueva',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="medical" size={size} color={color} />
+          ),
+        }}
+      />
+      
+      <Tabs.Screen
+        name="store"
+        options={{
+          title: 'Tienda',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="cart" size={size} color={color} />
+          ),
         }}
       />
     </Tabs>
